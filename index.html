@@ -659,9 +659,11 @@ async function init() {
     function render(selectedMonth) {
       var rows = histByMonth[selectedMonth] || [];
       var hLatest = (rows[0] && (rows[0].kankoUri || rows[0].kankoKen)) ? rows[0] : null;
-      var latest = hLatest || monthFigure(selectedMonth); // 履歴に数字が無い確定月は月次まとめを使う
       var prev = rows[1] || null;
       var isCurrentMonth = (selectedMonth === months[0]);
+      var mo = monthlyByMonth[selectedMonth];
+      // 締めた月は「月次まとめ」の確定値を優先（履歴の月末の値は確定前のことがある）。それ以外は履歴の最新日
+      var latest = (mo && mo.confirmed && !isCurrentMonth) ? mo : (hLatest || monthFigure(selectedMonth));
       if (!latest) {
         document.getElementById('dynamic-section').innerHTML = '<div class="table-wrap"><div class="no-data">この月のデータがありません</div></div>';
         return;
